@@ -4,10 +4,11 @@ use crate::subapps;
 use eframe::egui::{self, Color32, Pos2, Rect, RichText, Sense, Stroke, Vec2};
 use packetcraft_core::{
     analyze_latency, calculate_tail_fanout, default_db_path, diff_json_payloads,
-    export_openapi_spec, generate_client_code, validate_mcp_frame, HttpMethod, PacketEngine,
-    APP_VERSION,
+    export_openapi_spec, generate_client_code, validate_mcp_frame, HttpMethod, LiveResponse,
+    PacketEngine, SendPolicy, APP_VERSION,
 };
 use std::path::PathBuf;
+use std::sync::mpsc::{channel, Receiver};
 
 const HELP_MD: &str = include_str!("../../../HELP.md");
 const ATTRIBUTION_MD: &str = include_str!("../../../ATTRIBUTION.md");
@@ -65,6 +66,10 @@ pub struct PacketCraftApp {
     pub new_req_url: String,
     pub env_key_input: String,
     pub env_val_input: String,
+    /// Result of the last real send (Ok) or why it failed (Err).
+    pub live_result: Option<Result<LiveResponse, String>>,
+    /// A real send running on a worker thread.
+    pub live_pending: Option<Receiver<Result<LiveResponse, String>>>,
     // Workbench 2: MCP Dissector
     pub mcp_frame_input: String,
     // Workbench 3: JSON Diff & Contracts
@@ -113,6 +118,8 @@ impl PacketCraftApp {
             new_req_url: "{{base_url}}/api/v1/status".into(),
             env_key_input: "base_url".into(),
             env_val_input: "http://127.0.0.1:10705".into(),
+            live_result: None,
+            live_pending: None,
             mcp_frame_input: r#"{"jsonrpc":"2.0","id":1,"result":{"tools":[{"name":"packet_status","description":"Check status","inputSchema":{"type":"object"}}]}}"#.into(),
             diff_baseline: r#"{"version":1,"service":"advanced-memory-mcp","auth":{"enabled":true}}"#.into(),
             diff_candidate: r#"{"version":2,"service":"advanced-memory-mcp","region":"eu-central-vienna"}"#.into(),
@@ -463,10 +470,81 @@ impl PacketCraftApp {
             ui.add_space(6.0);
         }
 
+        if let Some(rx) = &self.live_pending {
+            if let Ok(res) = rx.try_recv() {
+                self.status_line = match &res {
+                    Ok(l) => format!(
+                        "Live send: HTTP {} in {:.1} ms",
+                        l.status_code, l.latency_ms
+                    ),
+                    Err(e) => format!("Live send failed: {e}"),
+                };
+                self.live_result = Some(res);
+                self.live_pending = None;
+            } else {
+                ui.ctx().request_repaint();
+            }
+        }
+        ui.horizontal_wrapped(|ui| {
+            let busy = self.live_pending.is_some();
+            if ui
+                .add_enabled(!busy, egui::Button::new("Send for real"))
+                .on_hover_text(
+                    "Really sends the selected request. Loopback hosts only unless PACKETCRAFT_ALLOWED_HOSTS is set. No redirects, 5 s timeout.",
+                )
+                .clicked()
+            {
+                let engine = self.engine.clone();
+                let id = self.selected_request_id.clone();
+                let (tx, rx) = channel();
+                std::thread::spawn(move || {
+                    let r = engine
+                        .send_request(&id, 1, &SendPolicy::from_env())
+                        .map_err(|e| e.to_string());
+                    let _ = tx.send(r);
+                });
+                self.live_pending = Some(rx);
+                self.status_line = "Sending...".into();
+            }
+            if busy {
+                ui.label("sending...");
+            }
+            ui.weak("The panel below is the OFFLINE simulation (mock response). The live result follows it.");
+        });
+        match &self.live_result {
+            Some(Ok(l)) => {
+                ui.group(|ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.strong(format!("LIVE {} {}", l.method, l.resolved_url));
+                        let col = if l.assertions_passed { green } else { red };
+                        ui.colored_label(
+                            col,
+                            format!("HTTP {} ({:.1} ms)", l.status_code, l.latency_ms),
+                        );
+                    });
+                    for note in &l.assertion_notes {
+                        let col = if note.starts_with("PASS") { green } else { red };
+                        ui.colored_label(col, note);
+                    }
+                    ui.monospace(
+                        serde_json::to_string_pretty(&l.response_body).unwrap_or_default(),
+                    );
+                });
+            }
+            Some(Err(e)) => {
+                ui.colored_label(red, format!("Live send failed: {e}"));
+            }
+            None => {}
+        }
+        ui.add_space(6.0);
+
         if let Ok(sim) = self.engine.simulate_request(&self.selected_request_id) {
             ui.group(|ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.strong(format!("{} {}", sim.method, sim.resolved_url));
+                    ui.strong(format!(
+                        "SIMULATED (offline) {} {}",
+                        sim.method, sim.resolved_url
+                    ));
                     ui.colored_label(
                         green,
                         format!("HTTP {} ({:.1} ms)", sim.status_code, sim.latency_ms),

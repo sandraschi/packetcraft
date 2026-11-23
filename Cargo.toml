@@ -23,6 +23,8 @@ eframe = "0.37"
 egui = "0.37"
 egui_kittest = { version = "0.37", features = ["eframe", "wgpu"] }
 rusqlite = { version = "0.40", features = ["bundled"] }
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+url = "2"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

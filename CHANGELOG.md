@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Live send path (`packetcraft-core::send`): `send_request` and `send_jsonrpc` as MCP tools (now 16), CLI subcommands `send-request` and `send-jsonrpc`, and a "Send for real" button in the Composer. Host allowlist (loopback default, `PACKETCRAFT_ALLOWED_HOSTS`), timeout, no redirects, body cap, unresolved-variable refusal, JSON-RPC envelope checks. 17 tests against a local TCP server.
+
+### Changed
+- README and HELP no longer describe the studio as simulation only, and list what the sender does not do.
+- MCP `2026-07-28` is the advertised version; `2024-11-05` is only recognised as a legacy value by the frame validator.
+
 ## [0.2.0] - 2026-11-23
 
 ### Added

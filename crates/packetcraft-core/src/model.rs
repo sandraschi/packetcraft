@@ -223,9 +223,9 @@ pub fn validate_mcp_frame(raw_json: &str) -> McpValidationReport {
     if let Some(proto) = proto_opt {
         match proto {
             "2026-07-28" | "2025-11-25" | "2025-06-18" | "2025-03-26" => {}
-            "2026-07-28" => {
+            "2024-11-05" => {
                 warnings.push(
-                    "Legacy MCP protocolVersion '2026-07-28' detected; consider upgrading to '2026-07-28' (MRTR / modern capabilities)".into(),
+                    "Legacy MCP protocolVersion '2024-11-05' detected; consider upgrading to '2026-07-28' (MRTR / modern capabilities)".into(),
                 );
             }
             other => {

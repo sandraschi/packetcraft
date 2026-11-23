@@ -72,6 +72,22 @@ pub enum CliSub {
         #[arg(long, default_value = "req_health")]
         id: String,
     },
+    /// Really send a saved request over HTTP (loopback only unless PACKETCRAFT_ALLOWED_HOSTS widens it)
+    SendRequest {
+        #[arg(long, default_value = "req_health")]
+        id: String,
+        #[arg(long, default_value_t = 1)]
+        samples: usize,
+    },
+    /// Make one real JSON-RPC 2.0 call over HTTP POST (same host allowlist)
+    SendJsonrpc {
+        #[arg(long)]
+        url: String,
+        #[arg(long)]
+        method: String,
+        #[arg(long, default_value = "")]
+        params: String,
+    },
     /// Validate an MCP 2026-07-28 JSON-RPC 2.0 frame
     ValidateMcp {
         #[arg(long)]
@@ -152,6 +168,19 @@ fn main() {
         CliSub::DeleteRequest { id } => Command::DeleteRequest { request_id: id },
         CliSub::SetEnv { key, value } => Command::SetEnvVar { key, value },
         CliSub::RunRequest { id } => Command::SimulateRequest { request_id: id },
+        CliSub::SendRequest { id, samples } => Command::SendRequest {
+            request_id: id,
+            samples,
+        },
+        CliSub::SendJsonrpc {
+            url,
+            method,
+            params,
+        } => Command::SendJsonrpc {
+            url,
+            method,
+            params_json: params,
+        },
         CliSub::ValidateMcp { frame } => Command::ValidateMcpFrame { frame_json: frame },
         CliSub::DiffJson {
             baseline,
@@ -407,6 +436,46 @@ pub fn handle_mcp_request(req: &Value, engine: &mut PacketEngine, db_path: &Path
                         .to_string();
                     Command::GenerateClientCode { request_id, target }.dispatch(engine)
                 }
+                "send_request" => {
+                    let request_id = args
+                        .get("request_id")
+                        .and_then(Value::as_str)
+                        .unwrap_or("req_health")
+                        .to_string();
+                    let samples = args
+                        .get("samples")
+                        .and_then(Value::as_u64)
+                        .map(|n| n as usize)
+                        .unwrap_or(1);
+                    Command::SendRequest {
+                        request_id,
+                        samples,
+                    }
+                    .dispatch(engine)
+                }
+                "send_jsonrpc" => {
+                    let url = args
+                        .get("url")
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                        .to_string();
+                    let method = args
+                        .get("method")
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                        .to_string();
+                    let params_json = args
+                        .get("params_json")
+                        .and_then(Value::as_str)
+                        .unwrap_or("")
+                        .to_string();
+                    Command::SendJsonrpc {
+                        url,
+                        method,
+                        params_json,
+                    }
+                    .dispatch(engine)
+                }
                 "export_openapi_spec" => Command::ExportOpenapiSpec.dispatch(engine),
                 other => Err(packetcraft_core::PacketError::Validation(format!(
                     "Unknown tool '{other}'"
@@ -459,7 +528,9 @@ fn mcp_tools_schema() -> Value {
         { "name": "analyze_latency", "description": "Compute min, max, mean, stddev, p50, p90, p95, p99, jitter_ms, and SLA pass rate.", "inputSchema": { "type": "object", "properties": { "samples_ms": { "type": "array", "items": { "type": "number" } }, "sla_target_ms": { "type": "number" } }, "required": ["samples_ms"] } },
         { "name": "calculate_tail_fanout", "description": "Calculate microservice fan-out tail-latency amplification and Little's Law concurrency.", "inputSchema": { "type": "object", "properties": { "fanout_services": { "type": "integer" }, "single_p99_ms": { "type": "number" }, "rps": { "type": "number" }, "mean_latency_ms": { "type": "number" } } } },
         { "name": "generate_client_code", "description": "Synthesize polyglot client code (curl, rust_reqwest, python_httpx, ts_fetch) for a request.", "inputSchema": { "type": "object", "properties": { "request_id": { "type": "string" }, "target": { "type": "string" } }, "required": ["request_id", "target"] } },
-        { "name": "export_openapi_spec", "description": "Export the collection as an OpenAPI 3.1.0 JSON specification.", "inputSchema": { "type": "object", "properties": {} } }
+        { "name": "export_openapi_spec", "description": "Export the collection as an OpenAPI 3.1.0 JSON specification.", "inputSchema": { "type": "object", "properties": {} } },
+        { "name": "send_request", "description": "REALLY send a saved request over HTTP and evaluate its assertions against the live response. Loopback hosts only unless PACKETCRAFT_ALLOWED_HOSTS widens the allowlist. Timeouts, no redirects, body size cap.", "inputSchema": { "type": "object", "properties": { "request_id": { "type": "string" }, "samples": { "type": "integer", "description": "Number of sequential sends for latency stats (default 1)" } }, "required": ["request_id"] } },
+        { "name": "send_jsonrpc", "description": "Make one real JSON-RPC 2.0 call over HTTP POST and validate the response envelope (id match, result xor error). Same host allowlist as send_request.", "inputSchema": { "type": "object", "properties": { "url": { "type": "string" }, "method": { "type": "string" }, "params_json": { "type": "string" } }, "required": ["url", "method"] } }
     ])
 }
 
@@ -495,7 +566,7 @@ mod tests {
     }
 
     #[test]
-    fn mcp_initialize_and_tools_list_return_14_tools() {
+    fn mcp_initialize_and_tools_list_return_16_tools() {
         let mut eng = PacketEngine::default();
         let db = temp_db();
         let init = handle_mcp_request(
@@ -515,7 +586,7 @@ mod tests {
             .as_array()
             .map(Vec::len)
             .unwrap_or(0);
-        assert_eq!(tools, 14);
+        assert_eq!(tools, 16);
         let _ = std::fs::remove_file(&db);
     }
 

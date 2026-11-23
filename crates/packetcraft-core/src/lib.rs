@@ -9,6 +9,7 @@
 pub mod db;
 pub mod error;
 pub mod model;
+pub mod send;
 
 pub use db::{default_db_path, load_from_db, save_to_db};
 pub use error::PacketError;
@@ -18,11 +19,16 @@ pub use model::{
     ApiRequestSpec, HttpMethod, JsonDiffEntry, JsonDiffReport, LatencyReport, McpValidationReport,
     SimulatedResponse, TailFanoutReport,
 };
+pub use send::{send_jsonrpc, JsonRpcOutcome, LiveResponse, SendPolicy};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::path::Path;
+
+fn one() -> usize {
+    1
+}
 
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -232,6 +238,19 @@ pub enum Command {
     SimulateRequest {
         request_id: String,
     },
+    /// Send a saved request for real (see the `send` module for the guard rails).
+    SendRequest {
+        request_id: String,
+        #[serde(default = "one")]
+        samples: usize,
+    },
+    /// Make one real JSON-RPC 2.0 call over HTTP POST.
+    SendJsonrpc {
+        url: String,
+        method: String,
+        #[serde(default)]
+        params_json: String,
+    },
     ValidateMcpFrame {
         frame_json: String,
     },
@@ -313,6 +332,27 @@ impl Command {
             Self::SimulateRequest { request_id } => {
                 let sim = engine.simulate_request(request_id)?;
                 serde_json::to_value(sim).map_err(|e| PacketError::Serialization(e.to_string()))
+            }
+            Self::SendRequest {
+                request_id,
+                samples,
+            } => {
+                let live = engine.send_request(request_id, *samples, &SendPolicy::from_env())?;
+                serde_json::to_value(live).map_err(|e| PacketError::Serialization(e.to_string()))
+            }
+            Self::SendJsonrpc {
+                url,
+                method,
+                params_json,
+            } => {
+                let params: Value = if params_json.trim().is_empty() {
+                    Value::Null
+                } else {
+                    serde_json::from_str(params_json)
+                        .map_err(|e| PacketError::Validation(format!("params_json: {e}")))?
+                };
+                let out = send_jsonrpc(url, method, &params, &SendPolicy::from_env())?;
+                serde_json::to_value(out).map_err(|e| PacketError::Serialization(e.to_string()))
             }
             Self::ValidateMcpFrame { frame_json } => {
                 let rep = validate_mcp_frame(frame_json);

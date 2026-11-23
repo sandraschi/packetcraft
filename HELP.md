@@ -6,7 +6,7 @@
 PacketCraft is a zero-bloat 3-tier Pure-Rust ArtCraft API & MCP Protocol Workbench that replaces heavyweight 800 MB cloud-locked API clients (like Postman/Insomnia) with a local SQLite-backed native desktop studio and MCP `2026-07-28` server.
 
 It provides 6 integrated workbenches in the left sidebar:
-1. **Composer & Collections** -- HTTP/REST/JSON-RPC request builder with `{{env_var}}` template interpolation, header management, deterministic offline simulation, and SQLite collection storage.
+1. **Composer & Collections** -- HTTP/REST/JSON-RPC request builder with `{{env_var}}` template interpolation, header management, a deterministic offline simulation (mock responses), a real HTTP and JSON-RPC send path with guard rails (see Live sending), and SQLite collection storage.
 2. **MCP & JSON-RPC Dissector** -- validates MCP `2026-07-28` protocol frames (`initialize`, `tools/list`, `tools/call`, `resources/list`), checks client-safe tool names (`^[a-z0-9_-]{1,64}$`), and generates compliant MCP frames.
 3. **JSON Diff & Assertions** -- structural JSON diff engine comparing Baseline vs Candidate responses by exact JSONPointer path (`/a/b/c`), flagging breaking schema changes and contract assertion results.
 4. **Latency & Percentile Lab** -- computes `min`, `max`, `mean`, `stddev`, `p50`, `p90`, `p95`, `p99`, `jitter_ms`, SLA compliance %, and Little's Law concurrency budgets.
@@ -35,7 +35,7 @@ packetcraft-mcp export-code --id req_health --target rust_reqwest
 ```powershell
 packetcraft-mcp --mcp
 ```
-Exposes 14 MCP tools: `packet_status`, `packet_summary`, `list_requests`, `upsert_request`, `delete_request`, `set_env_var`, `simulate_request`, `validate_mcp_frame`, `diff_json_payloads`, `verify_contract`, `analyze_latency`, `calculate_tail_fanout`, `generate_client_code`, and `export_openapi_spec`.
+Exposes 16 MCP tools: `packet_status`, `packet_summary`, `list_requests`, `upsert_request`, `delete_request`, `set_env_var`, `simulate_request`, `validate_mcp_frame`, `diff_json_payloads`, `verify_contract`, `analyze_latency`, `calculate_tail_fanout`, `generate_client_code`, `export_openapi_spec`, `send_request`, and `send_jsonrpc`. The last two really send over the network: loopback hosts only unless the `PACKETCRAFT_ALLOWED_HOSTS` environment variable (set by the user, not by the tool caller) allows more; no redirects, 5 s timeout, 2 MiB response cap.
 
 ## Tips
 

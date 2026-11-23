@@ -16,6 +16,12 @@ pub enum PacketError {
     #[error("SQLite storage error: {0}")]
     Storage(String),
 
+    #[error("Blocked by send policy: {0}")]
+    Blocked(String),
+
+    #[error("Network error: {0}")]
+    Network(String),
+
     #[error("Not implemented: {0}")]
     NotImplemented(String),
 }
