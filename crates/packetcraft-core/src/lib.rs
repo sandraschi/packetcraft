@@ -57,7 +57,7 @@ impl PacketEngine {
         env_vars.insert("base_url".into(), "http://127.0.0.1:10705".into());
         env_vars.insert("ollama_url".into(), "http://127.0.0.1:11434".into());
         env_vars.insert("api_token".into(), "goliath-local-dev-token".into());
-        env_vars.insert("mcp_version".into(), "2024-11-05".into());
+        env_vars.insert("mcp_version".into(), "2026-07-28".into());
 
         let mut json_headers = BTreeMap::new();
         json_headers.insert("Content-Type".into(), "application/json".into());
@@ -90,14 +90,14 @@ impl PacketEngine {
             },
             ApiRequestSpec {
                 id: "req_mcp_init".into(),
-                name: "MCP 2024-11-05 Initialize Handshake".into(),
+                name: "MCP 2026-07-28 Initialize Handshake".into(),
                 method: HttpMethod::Post,
                 url_template: "{{base_url}}/mcp".into(),
                 headers: json_headers.clone(),
                 body_json: r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"{{mcp_version}}"}}"#.into(),
                 expected_status: 200,
                 required_pointers: vec!["/jsonrpc".into(), "/result/protocolVersion".into()],
-                mock_response_json: r#"{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{}},"serverInfo":{"name":"packetcraft-mcp","version":"0.2.0"}}}"#.into(),
+                mock_response_json: r#"{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2026-07-28","capabilities":{"tools":{"listChanged":true},"resources":{"subscribe":true}},"serverInfo":{"name":"packetcraft-mcp","version":"0.2.0"}}}"#.into(),
                 sample_latencies_ms: vec![1.8, 2.1, 1.9, 2.3, 2.0, 3.4, 1.9, 2.2],
             },
             ApiRequestSpec {

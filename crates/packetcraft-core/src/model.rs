@@ -172,7 +172,7 @@ pub fn validate_mcp_frame(raw_json: &str) -> McpValidationReport {
         (Some(m), false, false, false) => {
             if !m.starts_with("notifications/") {
                 warnings.push(format!(
-                    "Notification method '{m}' should start with 'notifications/' in MCP 2024-11-05"
+                    "Notification method '{m}' should start with 'notifications/' in MCP 2026-07-28"
                 ));
             }
             ("notification".to_string(), m.to_string())
@@ -211,15 +211,28 @@ pub fn validate_mcp_frame(raw_json: &str) -> McpValidationReport {
         }
     }
 
-    // Inspect MCP initialize result if present
-    if let Some(proto) = parsed
+    // Inspect MCP initialize result or request params if present
+    let proto_opt = parsed
         .pointer("/result/protocolVersion")
         .and_then(Value::as_str)
-    {
-        if proto != "2024-11-05" && proto != "2025-03-26" {
-            warnings.push(format!(
-                "Non-standard MCP protocolVersion '{proto}' (expected '2024-11-05')"
-            ));
+        .or_else(|| {
+            parsed
+                .pointer("/params/protocolVersion")
+                .and_then(Value::as_str)
+        });
+    if let Some(proto) = proto_opt {
+        match proto {
+            "2026-07-28" | "2025-11-25" | "2025-06-18" | "2025-03-26" => {}
+            "2024-11-05" => {
+                warnings.push(
+                    "Legacy MCP protocolVersion '2024-11-05' detected; consider upgrading to '2026-07-28' (MRTR / modern capabilities)".into(),
+                );
+            }
+            other => {
+                warnings.push(format!(
+                    "Unrecognized MCP protocolVersion '{other}' (expected '2026-07-28')"
+                ));
+            }
         }
     }
 

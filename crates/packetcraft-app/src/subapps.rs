@@ -68,8 +68,8 @@ const MCP_SUBS: &[SubPage] = &[
     SubPage {
         page: Page::McpDissector,
         sub: 0,
-        en: "MCP 2024-11-05 Frame Linter",
-        de: "MCP 2024-11-05 Frame-Pruefer",
+        en: "MCP 2026-07-28 Frame Linter",
+        de: "MCP 2026-07-28 Frame-Pruefer",
     },
     SubPage {
         page: Page::McpDissector,

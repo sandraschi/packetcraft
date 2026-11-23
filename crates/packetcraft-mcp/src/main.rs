@@ -1,4 +1,4 @@
-//! PacketCraft L2 CLI & MCP `2024-11-05` stdio server.
+//! PacketCraft L2 CLI & MCP `2026-07-28` stdio server.
 #![forbid(unsafe_code)]
 
 use clap::{Parser, Subcommand};
@@ -213,8 +213,8 @@ pub fn handle_mcp_request(req: &Value, engine: &mut PacketEngine, db_path: &Path
             "jsonrpc": "2.0",
             "id": req_id,
             "result": {
-                "protocolVersion": "2024-11-05",
-                "capabilities": { "tools": {} },
+                "protocolVersion": "2026-07-28",
+                "capabilities": { "tools": { "listChanged": false } },
                 "serverInfo": {
                     "name": "packetcraft-mcp",
                     "version": APP_VERSION

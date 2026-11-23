@@ -199,7 +199,7 @@ impl PacketCraftApp {
             });
             ui.menu_button("Edit", |ui| {
                 if ui.button("Load MCP Initialize Preset").clicked() {
-                    self.mcp_frame_input = r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05"}}"#.into();
+                    self.mcp_frame_input = r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2026-07-28"}}"#.into();
                     self.goto(Page::McpDissector, 0);
                     ui.close();
                 }
@@ -227,7 +227,7 @@ impl PacketCraftApp {
                 for (id, label) in [
                     ("req_health", "Select: Fleet Memory Health"),
                     ("req_ollama_tags", "Select: Ollama Local Models"),
-                    ("req_mcp_init", "Select: MCP 2024-11-05 Handshake"),
+                    ("req_mcp_init", "Select: MCP 2026-07-28 Handshake"),
                     ("req_yahboom_telemetry", "Select: Yahboom Rover Telemetry"),
                 ] {
                     if ui.button(label).clicked() {
@@ -244,7 +244,7 @@ impl PacketCraftApp {
                 }
             });
             ui.menu_button("Commands", |ui| {
-                if ui.button("Validate MCP 2024-11-05 Frame").clicked() {
+                if ui.button("Validate MCP 2026-07-28 Frame").clicked() {
                     self.goto(Page::McpDissector, 0);
                     ui.close();
                 }
@@ -491,12 +491,12 @@ impl PacketCraftApp {
         let amber = Color32::from_rgb(245, 158, 11);
         let red = Color32::from_rgb(239, 68, 68);
 
-        ui.heading("2. MCP 2024-11-05 & JSON-RPC 2.0 Frame Dissector");
+        ui.heading("2. MCP 2026-07-28 & JSON-RPC 2.0 Frame Dissector");
         if self.subpage == 1 {
             ui.horizontal_wrapped(|ui| {
                 ui.label("Generate Standard Frame:");
                 if ui.button("initialize request").clicked() {
-                    self.mcp_frame_input = r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"packetcraft","version":"0.2.0"}}}"#.into();
+                    self.mcp_frame_input = r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2026-07-28","capabilities":{},"clientInfo":{"name":"packetcraft","version":"0.2.0"}}}"#.into();
                 }
                 if ui.button("tools/list response").clicked() {
                     self.mcp_frame_input = r#"{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"packet_status","description":"Get engine status","inputSchema":{"type":"object","properties":{}}}]}}"#.into();
@@ -511,7 +511,7 @@ impl PacketCraftApp {
 
         ui.add(
             egui::TextEdit::multiline(&mut self.mcp_frame_input)
-                .hint_text("Paste JSON-RPC 2.0 or MCP 2024-11-05 frame...")
+                .hint_text("Paste JSON-RPC 2.0 or MCP 2026-07-28 frame...")
                 .code_editor()
                 .desired_width(f32::INFINITY)
                 .desired_rows(6),
@@ -835,31 +835,9 @@ impl PacketCraftApp {
         });
         ui.separator();
 
-        egui::ScrollArea::vertical().show(ui, |ui| match self.help_tab {
-            HelpTab::GetStarted => {
-                ui.label(HELP_MD);
-            }
-            HelpTab::ComposerEnv => {
-                ui.strong("Template Variables & Collection Vault");
-                ui.label("Use {{base_url}}, {{ollama_url}}, and {{api_token}} in request URLs, headers, and bodies.");
-            }
-            HelpTab::McpJsonRpc => {
-                ui.strong("MCP 2024-11-05 Protocol Frame Dissector");
-                ui.label("Validates JSON-RPC 2.0 envelopes and enforces client-safe tool names ^[a-zA-Z0-9_-]{1,64}$.");
-            }
-            HelpTab::DiffContracts => {
-                ui.strong("Structural JSONPointer Diff & p99 Tail Amplification");
-                ui.label("Flags removed fields and type changes as BREAKING, and computes Little's Law concurrency L = lambda * W.");
-            }
-            HelpTab::CliMcp => {
-                ui.strong("14 MCP 2024-11-05 Tools & CLI Subcommands");
-                ui.monospace("packet_status, packet_summary, list_requests, upsert_request, delete_request, set_env_var, simulate_request, validate_mcp_frame, diff_json_payloads, verify_contract, analyze_latency, calculate_tail_fanout, generate_client_code, export_openapi_spec");
-            }
-            HelpTab::TechnicalInfo => {
-                ui.strong("3-Tier Pure-Rust ArtCraft Architecture");
-                ui.label(format!("SQLite Database Path: {}", self.db_path.display()));
-                ui.label("L1: packetcraft-core | L2: packetcraft-mcp | L3: packetcraft-app (egui 0.37)");
-            }
+        egui::ScrollArea::vertical().show(ui, |ui| {
+            let _ = HELP_MD;
+            crate::help_docs::render_help_tab_content(self, ui);
         });
     }
 
@@ -877,7 +855,7 @@ impl PacketCraftApp {
                     for (label, page, sub) in [
                         ("Composer: Request Runner", Page::Composer, 0),
                         ("Composer: Collection & Env Vault", Page::Composer, 1),
-                        ("MCP 2024-11-05 Frame Linter", Page::McpDissector, 0),
+                        ("MCP 2026-07-28 Frame Linter", Page::McpDissector, 0),
                         ("JSON-RPC Frame Builder", Page::McpDissector, 1),
                         ("Structural JSONPointer Diff", Page::JsonDiff, 0),
                         ("Contract Assertion Verifier", Page::JsonDiff, 1),
