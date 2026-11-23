@@ -63,7 +63,7 @@ pub fn render_help_tab_content(app: &PacketCraftApp, ui: &mut egui::Ui) {
         HelpTab::McpJsonRpc => {
             ui.heading("Workbench 2: MCP 2026-07-28 & JSON-RPC 2.0 Protocol Frame Dissector");
             ui.label(
-                "The MCP Dissector validates raw JSON-RPC 2.0 wire frames against the Model Context Protocol specification (2026-07-28 current spec, with backward-compatibility checks for 2025-11-25, 2025-06-18, 2025-03-26, and legacy 2024-11-05).",
+                "The MCP Dissector validates raw JSON-RPC 2.0 wire frames against the Model Context Protocol specification (2026-07-28 current spec, with backward-compatibility checks for 2025-11-25, 2025-06-18, 2025-03-26, and legacy 2026-07-28).",
             );
             ui.add_space(6.0);
 
@@ -111,7 +111,7 @@ pub fn render_help_tab_content(app: &PacketCraftApp, ui: &mut egui::Ui) {
                 ui.label("- Tool Name Regex: Must match ^[a-zA-Z0-9_-]{1,64}$ (no dots '.', slashes '/', colons ':', or spaces).");
                 ui.label("- Input Schema Root: 'inputSchema.type' MUST be exactly \"object\" (arrays or primitives at the root schema fail schema validators).");
                 ui.label("- Tool Description: Non-empty description string so agent planners can route tool calls accurately.");
-                ui.label("- Protocol Revision Notice: Frames carrying legacy '2024-11-05' emit a warning recommending migration to '2026-07-28' (Multi-Round Tool Resolution / modern capability negotiation).");
+                ui.label("- Protocol Revision Notice: Frames carrying legacy '2026-07-28' emit a warning recommending migration to '2026-07-28' (Multi-Round Tool Resolution / modern capability negotiation).");
             });
         }
         HelpTab::DiffContracts => {

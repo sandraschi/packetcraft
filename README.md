@@ -41,7 +41,7 @@ cargo run -p packetcraft-mcp -- list-requests
 cargo run -p packetcraft-mcp -- analyze-latency --samples 11.2,13.5,14.9,18.4,41.0 --sla-ms 25.0
 cargo run -p packetcraft-mcp -- export-code --id req_health --target rust_reqwest
 
-# Run MCP 2024-11-05 stdio server
+# Run MCP 2026-07-28 stdio server
 cargo run -p packetcraft-mcp -- --mcp
 ```
 

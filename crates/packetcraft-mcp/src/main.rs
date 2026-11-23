@@ -22,7 +22,7 @@ pub struct Cli {
     #[arg(long, global = true)]
     pub db: Option<PathBuf>,
 
-    /// Launch MCP 2024-11-05 JSON-RPC server on stdio
+    /// Launch MCP 2026-07-28 JSON-RPC server on stdio
     #[arg(long, global = true, default_value_t = false)]
     pub mcp: bool,
 
@@ -32,7 +32,7 @@ pub struct Cli {
 
 #[derive(Debug, Subcommand)]
 pub enum CliSub {
-    /// Run MCP 2024-11-05 JSON-RPC server on stdio
+    /// Run MCP 2026-07-28 JSON-RPC server on stdio
     Mcp,
     /// Show PacketCraft status
     Status,
@@ -72,7 +72,7 @@ pub enum CliSub {
         #[arg(long, default_value = "req_health")]
         id: String,
     },
-    /// Validate an MCP 2024-11-05 JSON-RPC 2.0 frame
+    /// Validate an MCP 2026-07-28 JSON-RPC 2.0 frame
     ValidateMcp {
         #[arg(long)]
         frame: String,
@@ -453,7 +453,7 @@ fn mcp_tools_schema() -> Value {
         { "name": "delete_request", "description": "Delete a saved API request by ID.", "inputSchema": { "type": "object", "properties": { "request_id": { "type": "string" } }, "required": ["request_id"] } },
         { "name": "set_env_var", "description": "Set an environment template variable ({{key}}).", "inputSchema": { "type": "object", "properties": { "key": { "type": "string" }, "value": { "type": "string" } }, "required": ["key", "value"] } },
         { "name": "simulate_request", "description": "Execute a saved request with {{env_var}} interpolation and verify JSONPointer assertions.", "inputSchema": { "type": "object", "properties": { "request_id": { "type": "string" } }, "required": ["request_id"] } },
-        { "name": "validate_mcp_frame", "description": "Validate an MCP 2024-11-05 JSON-RPC 2.0 frame and verify client-safe tool names.", "inputSchema": { "type": "object", "properties": { "frame_json": { "type": "string" } }, "required": ["frame_json"] } },
+        { "name": "validate_mcp_frame", "description": "Validate an MCP 2026-07-28 JSON-RPC 2.0 frame and verify client-safe tool names.", "inputSchema": { "type": "object", "properties": { "frame_json": { "type": "string" } }, "required": ["frame_json"] } },
         { "name": "diff_json_payloads", "description": "Compute structural JSONPointer diff between baseline and candidate JSON payloads.", "inputSchema": { "type": "object", "properties": { "baseline_json": { "type": "string" }, "candidate_json": { "type": "string" } }, "required": ["baseline_json", "candidate_json"] } },
         { "name": "verify_contract", "description": "Check required JSONPointer paths on a JSON payload.", "inputSchema": { "type": "object", "properties": { "payload_json": { "type": "string" }, "required_pointers": { "type": "array", "items": { "type": "string" } } }, "required": ["payload_json", "required_pointers"] } },
         { "name": "analyze_latency", "description": "Compute min, max, mean, stddev, p50, p90, p95, p99, jitter_ms, and SLA pass rate.", "inputSchema": { "type": "object", "properties": { "samples_ms": { "type": "array", "items": { "type": "number" } }, "sla_target_ms": { "type": "number" } }, "required": ["samples_ms"] } },

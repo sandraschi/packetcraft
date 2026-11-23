@@ -1,4 +1,4 @@
-//! Domain models for HTTP/JSON-RPC requests, MCP 2024-11-05 frame validation,
+//! Domain models for HTTP/JSON-RPC requests, MCP 2026-07-28 frame validation,
 //! structural JSONPointer diffing, contract assertions, latency percentiles,
 //! Little's Law microservice fan-out, and polyglot client code generation.
 
@@ -130,7 +130,7 @@ pub fn interpolate_template(template: &str, env_vars: &BTreeMap<String, String>)
     out
 }
 
-/// Validate an MCP `2024-11-05` JSON-RPC 2.0 frame (`initialize`, `tools/list`, `tools/call`, etc.).
+/// Validate an MCP `2026-07-28` JSON-RPC 2.0 frame (`initialize`, `tools/list`, `tools/call`, etc.).
 pub fn validate_mcp_frame(raw_json: &str) -> McpValidationReport {
     let parsed: Value = match serde_json::from_str(raw_json) {
         Ok(v) => v,
@@ -223,9 +223,9 @@ pub fn validate_mcp_frame(raw_json: &str) -> McpValidationReport {
     if let Some(proto) = proto_opt {
         match proto {
             "2026-07-28" | "2025-11-25" | "2025-06-18" | "2025-03-26" => {}
-            "2024-11-05" => {
+            "2026-07-28" => {
                 warnings.push(
-                    "Legacy MCP protocolVersion '2024-11-05' detected; consider upgrading to '2026-07-28' (MRTR / modern capabilities)".into(),
+                    "Legacy MCP protocolVersion '2026-07-28' detected; consider upgrading to '2026-07-28' (MRTR / modern capabilities)".into(),
                 );
             }
             other => {

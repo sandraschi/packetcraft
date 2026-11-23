@@ -1,6 +1,6 @@
 [package]
 name = "packetcraft-app"
-description = "L3 Native Desktop Studio for PacketCraft (Request Composer, MCP 2024-11-05 Dissector, JSON Diff, p50/p95/p99 Latency Lab, Polyglot Code Forge)"
+description = "L3 Native Desktop Studio for PacketCraft (Request Composer, MCP 2026-07-28 Dissector, JSON Diff, p50/p95/p99 Latency Lab, Polyglot Code Forge)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

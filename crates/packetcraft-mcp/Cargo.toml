@@ -1,6 +1,6 @@
 [package]
 name = "packetcraft-mcp"
-description = "L2 CLI and MCP 2024-11-05 stdio server for PacketCraft"
+description = "L2 CLI and MCP 2026-07-28 stdio server for PacketCraft"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

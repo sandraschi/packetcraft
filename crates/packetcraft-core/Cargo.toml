@@ -1,6 +1,6 @@
 [package]
 name = "packetcraft-core"
-description = "L1 API Request Composer, MCP 2024-11-05 Frame Validator, Structural JSON Diff Engine, Latency Percentile Analyzer, and Polyglot Code Generator"
+description = "L1 API Request Composer, MCP 2026-07-28 Frame Validator, Structural JSON Diff Engine, Latency Percentile Analyzer, and Polyglot Code Generator"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

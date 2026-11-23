@@ -1,7 +1,7 @@
 //! PacketCraft L1 Core Engine & Universal Command Bus.
 //!
 //! Pure-Rust local API & MCP Protocol Workbench: HTTP/JSON-RPC request composer,
-//! `{{env_var}}` template interpolation, MCP 2024-11-05 frame validator,
+//! `{{env_var}}` template interpolation, MCP 2026-07-28 frame validator,
 //! structural JSONPointer diff engine, p50/p95/p99 latency percentile analyzer,
 //! and polyglot client code & OpenAPI 3.1 synthesizer.
 #![forbid(unsafe_code)]
