@@ -1,0 +1,48 @@
+# PacketCraft Help & User Guide
+
+## Get Started
+
+**What is PacketCraft?**
+PacketCraft is a zero-bloat 3-tier Pure-Rust ArtCraft API & MCP Protocol Workbench that replaces heavyweight 800 MB cloud-locked API clients (like Postman/Insomnia) with a local SQLite-backed native desktop studio and MCP `2024-11-05` server.
+
+It provides 6 integrated workbenches in the left sidebar:
+1. **Composer & Collections** -- HTTP/REST/JSON-RPC request builder with `{{env_var}}` template interpolation, header management, deterministic offline simulation, and SQLite collection storage.
+2. **MCP & JSON-RPC Dissector** -- validates MCP `2024-11-05` protocol frames (`initialize`, `tools/list`, `tools/call`, `resources/list`), checks client-safe tool names (`^[a-z0-9_-]{1,64}$`), and generates compliant MCP frames.
+3. **JSON Diff & Assertions** -- structural JSON diff engine comparing Baseline vs Candidate responses by exact JSONPointer path (`/a/b/c`), flagging breaking schema changes and contract assertion results.
+4. **Latency & Percentile Lab** -- computes `min`, `max`, `mean`, `stddev`, `p50`, `p90`, `p95`, `p99`, `jitter_ms`, SLA compliance %, and Little's Law concurrency budgets.
+5. **Polyglot Code & Spec Forge** -- synthesizes copy-ready client snippets in `cURL`, Rust (`reqwest`), Python (`httpx`), TypeScript (`fetch`), and exports OpenAPI 3.1 / Arazzo workflow specs.
+6. **Assistant & Help** -- local-first API Co-Designer Chat and 6-tab interactive documentation.
+
+## Functions
+
+- **Template Variables**: Interpolate `{{base_url}}`, `{{api_token}}`, `{{mcp_version}}` across URLs, headers, and request bodies.
+- **SQLite Persistence**: Auto-saves endpoints, environment variables, and latency history to `%LOCALAPPDATA%\packetcraft\packetcraft.db` (or `--db <PATH>`).
+
+## Usage
+
+### CLI
+```powershell
+packetcraft-mcp status --json
+packetcraft-mcp list-requests
+packetcraft-mcp run-request --id req_health
+packetcraft-mcp validate-mcp --frame "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\"}"
+packetcraft-mcp diff-json --baseline "{\"version\":1}" --candidate "{\"version\":2}"
+packetcraft-mcp analyze-latency --samples 12.4,14.1,15.8,19.2,42.0,13.5 --sla-ms 25.0
+packetcraft-mcp export-code --id req_health --target rust_reqwest
+```
+
+### MCP Server (`2024-11-05` stdio)
+```powershell
+packetcraft-mcp --mcp
+```
+Exposes 14 MCP tools: `packet_status`, `packet_summary`, `list_requests`, `upsert_request`, `delete_request`, `set_env_var`, `simulate_request`, `validate_mcp_frame`, `diff_json_payloads`, `verify_contract`, `analyze_latency`, `calculate_tail_fanout`, `generate_client_code`, and `export_openapi_spec`.
+
+## Tips
+
+- Use `{{base_url}}` in your endpoint URLs so switching environments updates every request in the collection automatically.
+- Use **MCP & JSON-RPC Dissector** before shipping any new MCP server to verify that all tool names and JSON-RPC frames pass strict client validation.
+- Press `Ctrl+K` for the Command Palette, `F1` for Help, and `Ctrl+MouseWheel` to zoom the UI.
+
+## Other Crafts
+
+PacketCraft is part of the `sandraschi` Pure-Rust ArtCraft ecosystem alongside `logiccraft`, `graphcraft`, `mathcraft`, `robotcraft`, `smbcraft`, `gamecraft`, and `lenscraft`.

@@ -1,0 +1,2 @@
+# path min-bytes
+assets/packet.svg 300

@@ -1,0 +1,19 @@
+{
+  "manifest_version": "0.2",
+  "name": "packetcraft",
+  "version": "0.2.0",
+  "description": "Zero-Bloat Pure-Rust Local API & MCP Protocol Workbench: Request Composer, MCP 2024-11-05 Frame Dissector, Structural JSON Diff, p50/p95/p99 Latency Lab, and Polyglot Code Forge",
+  "author": {
+    "name": "Sandra Schipal",
+    "url": "https://github.com/sandraschi/packetcraft"
+  },
+  "license": "MIT OR Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "packetcraft-mcp.exe",
+    "mcp_config": {
+      "command": "${__dirname}/packetcraft-mcp.exe",
+      "args": ["--mcp"]
+    }
+  }
+}
