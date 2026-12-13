@@ -188,7 +188,7 @@ pub fn render_help_tab_content(app: &PacketCraftApp, ui: &mut egui::Ui) {
             ui.group(|ui| {
                 ui.strong("2. IDE MCP Client Configuration (mcp_config.json)");
                 ui.monospace(
-                    "{\n  \"mcpServers\": {\n    \"packetcraft\": {\n      \"command\": \"D:\\\\Dev\\\\repos\\\\packetcraft\\\\target\\\\release\\\\packetcraft-mcp.exe\",\n      \"args\": [\"--mcp\"]\n    }\n  }\n}",
+                    "{\n  \"mcpServers\": {\n    \"packetcraft\": {\n      \"command\": \"path\\\\to\\\\packetcraft\\\\target\\\\release\\\\packetcraft-mcp.exe\",\n      \"args\": [\"--mcp\"]\n    }\n  }\n}",
                 );
             });
         }
