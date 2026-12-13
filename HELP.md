@@ -13,12 +13,29 @@ It provides 6 integrated workbenches in the left sidebar:
 5. **Polyglot Code & Spec Forge** -- synthesizes copy-ready client snippets in `cURL`, Rust (`reqwest`), Python (`httpx`), TypeScript (`fetch`), and exports OpenAPI 3.1 / Arazzo workflow specs.
 6. **Assistant & Help** -- local-first API Co-Designer Chat and 6-tab interactive documentation.
 
+### First steps
+
+1. **Start the app.** Double-click `start.bat` (or run `.\start.ps1`).
+2. **Set the environment.** Set `base_url` to your service, for example
+   `http://127.0.0.1:8080`, so every request can use `{{base_url}}`.
+3. **Build a request.** In Composer & Collections write method, URL, headers and body; it is
+   stored in your collection.
+4. **Try it offline, then for real.** Simulate it for a mock response; live sending is opt-in per
+   request and reaches loopback hosts only unless you allow more (see Live sending).
+5. **Get client code.** In Polyglot Code & Spec Forge copy the request as cURL, Rust, Python or
+   TypeScript, or export an OpenAPI 3.1 spec.
+
 ## Functions
 
 - **Template Variables**: Interpolate `{{base_url}}`, `{{api_token}}`, `{{mcp_version}}` across URLs, headers, and request bodies.
 - **SQLite Persistence**: Auto-saves endpoints, environment variables, and latency history to `%LOCALAPPDATA%\packetcraft\packetcraft.db` (or `--db <PATH>`).
 
 ## Usage
+
+### In the window
+
+Paste a JSON-RPC frame from your MCP server into the MCP & JSON-RPC Dissector: it says whether
+the frame and every tool name pass strict client validation.
 
 ### CLI
 ```powershell
@@ -42,7 +59,34 @@ Exposes 16 MCP tools: `packet_status`, `packet_summary`, `list_requests`, `upser
 - Use `{{base_url}}` in your endpoint URLs so switching environments updates every request in the collection automatically.
 - Use **MCP & JSON-RPC Dissector** before shipping any new MCP server to verify that all tool names and JSON-RPC frames pass strict client validation.
 - Press `Ctrl+K` for the Command Palette, `F1` for Help, and `Ctrl+MouseWheel` to zoom the UI.
+- `diff-json` shows a breaking change by JSON pointer (`/a/b/c`); run it on the old and new
+  response before you release an API change.
+- `analyze-latency --sla-ms 25` tells you the share of samples within your SLA, not just the mean.
+- Keep tokens in environment variables (`{{api_token}}`) instead of typing them into each
+  request.
 
 ## Other Crafts
 
 PacketCraft is part of the `sandraschi` Pure-Rust ArtCraft ecosystem alongside `logiccraft`, `graphcraft`, `mathcraft`, `robotcraft`, `smbcraft`, `gamecraft`, and `lenscraft`.
+
+- No data is exchanged with these crafts yet (as of 2026-12-13). Use the Dissector on any craft's
+  MCP server (`<craft>-mcp --mcp`) to check its frames and tool names.
+
+## Common Pitfalls & Safety
+
+- **Live sending is real traffic.** `send_request` and `send_jsonrpc` reach loopback hosts only,
+  unless you set `PACKETCRAFT_ALLOWED_HOSTS` yourself; an agent cannot widen it. Widen it only for
+  hosts you are allowed to test.
+- **Tokens are saved with your collection.** Environment variables such as `{{api_token}}` are
+  stored in `%LOCALAPPDATA%\packetcraft\packetcraft.db`; protect that file like a password file
+  and do not share it.
+- **Generated code contains what you typed.** Copied cURL or client code can include headers and
+  tokens; check it before you paste it into a ticket or a chat.
+- **Simulated is not sent.** A mock response says nothing about the real server; send live
+  before you trust a contract check.
+- **Limits on live sends:** no redirects, 5 s timeout, 2 MiB response cap.
+
+## Planned Extensions
+
+No feature roadmap in this repo (as of 2026-12-13); `mcp-central-docs/projects/packetcraft/`
+holds only its README.
