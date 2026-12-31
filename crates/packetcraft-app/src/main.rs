@@ -1,3 +1,4 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 //! PacketCraft L3 Native Desktop Entry Point.
 #![forbid(unsafe_code)]
 
