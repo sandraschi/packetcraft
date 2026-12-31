@@ -2524,7 +2524,7 @@ dependencies = [
 
 [[package]]
 name = "packetcraft-app"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "eframe",
  "egui",
@@ -2536,7 +2536,7 @@ dependencies = [
 
 [[package]]
 name = "packetcraft-core"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "rusqlite",
  "serde",
@@ -2548,7 +2548,7 @@ dependencies = [
 
 [[package]]
 name = "packetcraft-mcp"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "clap",
  "packetcraft-core",

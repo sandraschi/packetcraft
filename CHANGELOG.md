@@ -1,6 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [0.3.0] - 2026-12-31
+
+- First release with downloads: a Windows installer, plain programs and a Claude Desktop extension.
+- Six workbenches: requests and collections, MCP and JSON-RPC checks, JSON comparison, response time figures, code generation, and Help.
+- Requests are simulated until you switch on live sending for one, and then go only to this PC unless you allow other addresses.
 
 ### Added
 - Live send path (`packetcraft-core::send`): `send_request` and `send_jsonrpc` as MCP tools (now 16), CLI subcommands `send-request` and `send-jsonrpc`, and a "Send for real" button in the Composer. Host allowlist (loopback default, `PACKETCRAFT_ALLOWED_HOSTS`), timeout, no redirects, body cap, unresolved-variable refusal, JSON-RPC envelope checks. 17 tests against a local TCP server.

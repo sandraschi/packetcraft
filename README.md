@@ -13,6 +13,10 @@ PacketCraft replaces heavyweight 800 MB forced-cloud API clients (like Postman a
 5. **Polyglot Code & Spec Forge** -- synthesizes copy-ready client code in `cURL`, Rust (`reqwest`), Python (`httpx`), TypeScript (`fetch`), plus OpenAPI 3.1 and Arazzo multi-step workflow specs.
 6. **Assistant & 6-Tab Help** -- local-first API Co-Designer Chat and interactive documentation.
 
+## Download
+
+Windows x64, from the [releases page](https://github.com/sandraschi/packetcraft/releases): `packetcraft-<version>-setup.exe` installs for your user account and needs no admin rights. The plain programs, the Claude Desktop extension and the checksums are there too. The files are not code-signed, so Windows SmartScreen may warn: choose More info, then Run anyway.
+
 ## Feature Matrix
 
 | Capability | Status | Crate / Module |
